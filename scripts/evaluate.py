@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate a fixed validation sample; quantized modes are compatibility checks."""
+"""Evaluate a fixed validation sample or the full zero-shot validation split."""
 import argparse
 from datetime import datetime, timezone
 import importlib.metadata
@@ -61,6 +61,18 @@ def select_sample(rows, per_class, seed):
     return selected
 
 
+def evaluation_protocol(config, precision, per_class_override):
+    stage = config.get('stage', 'step3')
+    per_class = config['per_class'] if per_class_override is None else per_class_override
+    if stage not in ('step3', 'step4'):
+        raise ValueError('Expected a precision check or zero-shot evaluation')
+    if per_class:
+        scope = 'step3-compatibility' if stage == 'step3' else 'zero-shot-sample'
+    else:
+        scope = 'zero-shot-validation' if stage == 'step4' else 'precision-check-validation'
+    return stage, per_class, scope
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
 
@@ -97,22 +109,23 @@ def evaluate(args):
     validate_manifests(args.prepared)
     manifest = args.prepared / 'validation.csv'
     rows = read_csv(manifest)
-    per_class = config['per_class'] if args.per_class is None else args.per_class
+    stage, per_class, scope = evaluation_protocol(config, args.precision, args.per_class)
     selected = select_sample(rows, per_class, config['seed'])
     args.output.mkdir(parents=True, exist_ok=False)
     runtime = runtime_snapshot(torch)
     write_json(args.output / 'environment.json', runtime)
     write_json(args.output / 'selected-images.json', [
         {k: row[k] for k in ('path', 'label', 'sha256', 'group_id')} for row in selected])
-    code_paths = ['scripts/evaluate.py', 'scripts/verify_data.py', 'configs/precision_check.json',
-                  'configs/data_policy.json']
+    code_paths = ['scripts/evaluate.py', 'scripts/verify_data.py',
+                  str(args.config.resolve().relative_to(REPO)), 'configs/data_policy.json']
     record = dict(status='running', started_utc=datetime.now(timezone.utc).isoformat(),
-                  scope='step3-compatibility' if per_class else 'zero-shot-validation',
+                  stage=stage, scope=scope,
                   precision=args.precision, config=config, per_class=per_class,
                   sample_size=len(selected), validation_manifest_sha256=sha(manifest.read_bytes()),
                   code_sha256={name: sha((REPO / name).read_bytes()) for name in code_paths},
                   base_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
-                  limitation='Small validation sample checks execution and scoring; not a quality or performance benchmark.')
+                  limitation=('Small validation sample checks execution and scoring; not a quality or performance benchmark.'
+                              if per_class else 'Full validation quality only; no final-test inference, training, or performance benchmark.'))
     write_json(args.output / 'run.json', record)
     try:
         processor = AutoProcessor.from_pretrained(config['model_id'], revision=config['revision'],
