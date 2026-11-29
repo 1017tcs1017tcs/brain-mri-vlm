@@ -88,6 +88,13 @@ class BenchmarkTests(unittest.TestCase):
             save(records[:-1])
             with self.assertRaises(ValueError):
                 verify_timings(root,cfg,rows,'sweep')
+            # Nanosecond measurements exercise different floating-point summation orders.
+            varied=copy.deepcopy(records)
+            for i,r in enumerate(varied):
+                r['elapsed_ns']=123456789+i*9876543
+            stats=summarize(varied)
+            save(varied)
+            self.assertEqual(verify_timings(root,cfg,rows,'sweep'), stats)
 
     def test_default_inference_protocol(self):
         root=Path(__file__).parents[1]
