@@ -1,0 +1,10 @@
+{
+  "status": "cancelled-diagnostic-attempt",
+  "gpu_job": "13933253",
+  "dependent_publisher": "13933254",
+  "reason": "nvidia-smi --id=<unprefixed PyTorch UUID> returned No devices were found, exit 6. Cancelled before stage/trace workers.",
+  "correction_commit": "5717055b9b3f352e27bfd3f92e3eb851ceae8633",
+  "source_commit": "bcb4b9a85a4dc33e8192974f44f07660a4d2089b",
+  "warning": "Original run.json may say running because Slurm terminated the process. Partial timing files are not a completed benchmark.",
+  "diagnostic_step": "Slurm job step 13933253.0 ran nvidia-smi to confirm the UUID-format problem; its nonzero exit is expected diagnostic evidence."
+}
