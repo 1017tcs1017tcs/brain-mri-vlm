@@ -46,11 +46,16 @@ def check_profile(samples, controls, rows, cfg, mode):
     return matches
 
 
-def verify_run(root,prepared):
+def verify_run(root,prepared,recover_trace_annotations=False):
     validate_manifests(prepared)
     record=read(root/'run.json');cfg=record['config']
-    if record['status'] not in ('running','passed') or record['test_set_inference']:
-        raise ValueError('Run failed or used the test set')
+    if recover_trace_annotations:
+        if record['status']!='failed' or not record.get('error','').endswith('ValueError: Invalid trace windows/GPU activity\n'):
+            raise ValueError('Recovery is limited to the recorded duplicate-annotation postprocessing failure')
+    elif record['status'] not in ('running','passed'):
+        raise ValueError('Run failed')
+    if record['test_set_inference']:
+        raise ValueError('Run used the test set')
     rows = read_csv(prepared/'validation.csv')
     ref = REPO/resolve_reference(cfg)['reference_run']
     worker = read(root/'control/run.json')
@@ -111,7 +116,7 @@ def main():
     parser.add_argument('--prepared',type=Path,default=REPO/'data/prepared-v3-conservative-patients')
     args=parser.parse_args()
     report=verify_run(args.run_dir,args.prepared)
-    (args.run_dir/'independent-verification.json').write_text(json.dumps(report,indent=2)+'\n')
+    (args.run_dir/'independent-verification.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
     print('Verified stage timings, CUDA traces and control predictions')
 
 
