@@ -2,7 +2,7 @@
 
 Profile-driven inference optimization of SmolVLM-500M for four-class brain MRI classification. COMS 6998 HPML, Fall 2026, Team 32.
 
-Status: **Stage profiling is complete, including CPU-only recovery of a trace-accounting error.** CPU preprocessing is the main measured cost (**74.17%**), followed by vision encoding (**13.76%**). Three saved CUDA traces show **18.83% GPU activity** within batch windows. The [profiling records](experiments/07-stage-profile/) include traces and processing logs. The canonical [FP16 baseline](experiments/06-baseline-benchmark/) remains **2.8004 images/s, 1428.367 ms mean batch latency, 2.776 GiB peak allocated memory, and validation macro-F1 0.856293**. A matched [image-size comparison](configs/image_size.json) is now implemented and awaiting cluster verification before the midpoint report.
+Status: **The first inference optimization is verified.** The [image-size comparison](experiments/08-image-size/) reduces the longest edge from 2,048 to 1,024 pixels at fixed batch 4 and achieves **2.99x speedup**, **45.8% lower peak allocated GPU memory**, and validation macro-F1 **0.8591 versus 0.8563**, with zero invalid outputs. Both settings ran on the same A6000 allocation with three repeated timing trials and full validation.
 
 ## Study
 
@@ -14,10 +14,11 @@ Use one fixed NVIDIA GPU type and one batch size chosen on the baseline. Measure
 
 The verified environment is pinned in [requirements-cluster.txt](requirements-cluster.txt). The [precision check configuration](configs/precision_check.json) selects the eight-image compatibility sample. The [zero-shot configuration](configs/zero_shot.json) keeps the same model revision, GPU, prompt, parser, and generation protocol while selecting all validation images. The [precision check results](experiments/03-precision-check/runs/13924504/) and [zero-shot results](experiments/04-zero-shot/runs/13925021/) record the actual environment, executed source, predictions, verification, and verification. The [LoRA configuration](configs/lora_finetune.json) fixes the LoRA/selection/merge protocol; its [evidence](experiments/05-lora-finetune/runs/13927137/) also includes training losses, every epoch's predictions, merge checks, and downloadable checkpoint identities. Zero-shot and LoRA evaluations measure validation quality. The [benchmark results](experiments/06-baseline-benchmark/runs/13932242/) include the verified batch sweep, frozen batch-4 timing/quality baseline. The [profiling results](experiments/07-stage-profile/) include stage measurements, three compressed CUDA traces, unchanged-output checks. A clean-room reinstall of the dependency snapshot has not been repeated. `requirements.in` remains the broader dependency inventory.
 
-Keep source images, weights, credentials, large profiler traces outside Git. Run records and logs are in `experiments/03-precision-check/`, `experiments/04-zero-shot/`, `experiments/05-lora-finetune/`, `experiments/06-baseline-benchmark/`, and `experiments/07-stage-profile/`.
+Keep source images, weights, credentials, large profiler traces outside Git. Run records and logs are in `experiments/03-precision-check/` through `experiments/08-image-size/`.
 
 ## Experiments
 
+- [Image-size comparison](experiments/08-image-size/)
 - [Stage profiling](experiments/07-stage-profile/)
 - [FP16 baseline benchmark](experiments/06-baseline-benchmark/)
 - [LoRA training and merge](experiments/05-lora-finetune/)

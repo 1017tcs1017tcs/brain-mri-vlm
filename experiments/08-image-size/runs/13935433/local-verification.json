@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "runtime_files_checked": 200,
+  "source_files_checked": 46,
+  "execution_commit": "2aab87e80a49ea70ef5276c3f80c406782b870a6",
+  "scope": "Local transfer hashes and source snapshots; GPU and downloaded W&B verification recorded separately"
+}
