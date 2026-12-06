@@ -84,8 +84,6 @@ Verify the leakage and reproducibility behavior inside a compute allocation:
 python -m unittest discover -s tests -v
 ```
 
-For visual pair review, open the tracked [notebooks/data_preprocessing.ipynb](notebooks/data_preprocessing.ipynb) in JupyterLab with the **Python (coms6998)** kernel and run its cells in order. It verifies the existing audit, displays accepted/rejected pairs side by side, and provides class/conflict/borderline filters. Set `SOURCE` or `AUDIT_DIR` in the first code cell if your paths differ. Review notes save under ignored `data/reviews/` and do not change manifests. Keep the notebook's outputs cleared when committing; the notebook includes the cleanup command.
-
 ### Finalize patient constraints and annotation policy
 
 The [approved policy](configs/data_policy.json) pins the original inventory and recovered mapping by SHA-256. The recovery used all four original [Figshare archives](https://doi.org/10.6084/m9.figshare.1512427.v8): 1,778 image correspondences identify 212 patients. Mapping requires correlation >= 0.995 at both 64 and 256 pixels and other-patient correlation < 0.98 at 64 pixels. These thresholds recover correspondence to a source slice with an existing ID; they do not infer patient identity from anatomical similarity. See the [threshold experiment](experiments/similarity_calibration.md).
