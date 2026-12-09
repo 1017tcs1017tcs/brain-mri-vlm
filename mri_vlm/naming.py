@@ -18,6 +18,7 @@ SLUGS = {
     'step6': 'baseline-benchmark',
     'step7': 'stage-profile',
     'step8': 'image-size',
+    'step9': 'label-scoring',
 }
 
 

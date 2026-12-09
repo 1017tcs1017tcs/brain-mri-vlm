@@ -127,6 +127,7 @@ sbatch experiments/03-precision-check/run.sbatch
 | Batch sweep and FP16 baseline | `experiments/06-baseline-benchmark/run.sbatch` | `mri_vlm.experiments.baseline_benchmark.run` |
 | Stage profiling | `experiments/07-stage-profile/run.sbatch` | `mri_vlm.experiments.stage_profile.run` |
 | Image-size comparison | `experiments/08-image-size/run.sbatch` | `mri_vlm.experiments.image_size.run` |
+| Decode: generate vs label scoring (1,024 px) | `experiments/09-label-scoring/run.sbatch` | `mri_vlm.experiments.label_scoring.run` |
 
 Commit your changes before submitting. Every launcher copies the tracked files (`git ls-files`) into the run folder.
 
