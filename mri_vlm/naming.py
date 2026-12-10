@@ -19,6 +19,7 @@ SLUGS = {
     'step7': 'stage-profile',
     'step8': 'image-size',
     'step9': 'label-scoring',
+    'step10': 'quantization',
 }
 
 
