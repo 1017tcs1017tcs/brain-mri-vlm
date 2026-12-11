@@ -130,18 +130,20 @@ sbatch experiments/03-precision-check/run.sbatch
 | Decode: generate vs label scoring (1,024 px) | `experiments/09-label-scoring/run.sbatch` | `mri_vlm.experiments.label_scoring.run` |
 | FP16 vs INT8 vs NF4 at 2,048 px | `experiments/10-quantization/run.sbatch` | `mri_vlm.experiments.comparison.run` |
 | ResNet-18 quality reference | Python command below | `mri_vlm.experiments.resnet18.run` |
+| Matched image-size and decode comparison | `experiments/12-combined/run.sbatch` | `mri_vlm.experiments.comparison.run` |
 | Clean-room install from the pins | `experiments/00-fresh-install/run.sbatch` | (shell checks, then `mri_vlm.inference.evaluate`) |
 
-Commit changes before submitting. The Slurm launchers archive the source used for each run. Quantization saves it as `source.tar` alongside the Git revision.
+Commit changes before submitting. The Slurm launchers archive the source used for each run. Quantization and the combined benchmark save it as `source.tar` alongside the Git revision.
 
 GPU entry points require a Slurm allocation and the RTX A6000 named in `experiments/03-precision-check/config.json`. Another GPU needs its own recorded configuration, and its timings are not comparable with the A6000 runs. Don't set `SLURM_JOB_ID` by hand to bypass the check.
 
 ### Validation and final evaluation
 
-Run the three-way quantization comparison in a single A6000 allocation. The order rotates across seeds 42, 43 and 44. Each variant gets 150 measured batches, a separate five-stage profile and all 579 validation images. Use only the uninstrumented timings for speedups.
+Run each three-way comparison in a single A6000 allocation. The order rotates across seeds 42, 43 and 44. Each variant gets 150 measured batches, a separate five-stage profile and all 579 validation images. The combined benchmark measures the full change from 2,048 px generation to 1,024 px label scoring directly. Use only the uninstrumented timings for speedups.
 
 ```bash
 sbatch experiments/10-quantization/run.sbatch
+sbatch experiments/12-combined/run.sbatch
 ```
 
 For a new ResNet-18 reference, use a fresh run ID and download the ImageNet weights on first use. The archived run used Apple MPS. Use `--device cuda` on an allocated GPU. This model supplies a quality comparison only. Keep the selected weights outside Git and use the same file for verification and test.

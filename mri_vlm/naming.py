@@ -21,6 +21,7 @@ SLUGS = {
     'step9': 'label-scoring',
     'step10': 'quantization',
     'step11': 'resnet18',
+    'step12': 'combined',
 }
 
 

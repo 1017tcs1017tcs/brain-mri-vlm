@@ -7,7 +7,7 @@ from mri_vlm.common import REPO
 from mri_vlm.experiments.label_scoring.settings import LABEL_TOKEN_IDS
 
 REFERENCE = REPO/'experiments/06-baseline-benchmark/runs/13932242'
-VARIANTS = {'step10':['baseline','int8','nf4']}
+VARIANTS = {'step10':['baseline','int8','nf4'], 'step12':['baseline','image1024','combined']}
 
 
 def read(path):
@@ -31,7 +31,7 @@ def settings(stage):
 
 
 def inference_config(baseline, variant, seed=None):
-    if variant not in set(VARIANTS['step10']):
+    if variant not in set(VARIANTS['step10'] + VARIANTS['step12']):
         raise ValueError('Unrecognized setting')
     cfg = deepcopy(baseline)
     cfg['processor_longest_edge'] = 1024 if variant in ('image1024','combined') else 2048
