@@ -20,6 +20,7 @@ SLUGS = {
     'step8': 'image-size',
     'step9': 'label-scoring',
     'step10': 'quantization',
+    'step11': 'resnet18',
 }
 
 
