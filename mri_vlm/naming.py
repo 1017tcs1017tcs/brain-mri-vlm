@@ -22,6 +22,7 @@ SLUGS = {
     'step10': 'quantization',
     'step11': 'resnet18',
     'step12': 'combined',
+    'step13': 'final-evaluation',
 }
 
 
