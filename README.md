@@ -171,6 +171,8 @@ python -m mri_vlm.experiments.final_evaluation.freeze \
 
 The plan includes zero-shot, ResNet-18, merged FP16 and every variant that passed the validation quality gate. The job verifies the plan, writes a `.started` file before inference and evaluates each model once on all 1,600 test images. Review any interruption before retrying. The final quality floor uses the measured test FP16 macro-F1 minus 0.02, with zero invalid outputs.
 
+Each job verifies its own results.
+
 ## Local development
 
 On a laptop without a GPU, install the pins minus the CUDA-only packages to edit code, import modules and verify saved outputs:
