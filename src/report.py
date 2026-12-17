@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from mri_vlm.common import REPO, assert_matches
+from mri_vlm.experiments.resnet18.benchmark import CONFIG as RESNET_CONFIG, check_timings
 from mri_vlm.inference.evaluate import LABELS, score_predictions
 from mri_vlm.inference.stage_timing import PRIMARY, summarize_stages
 from mri_vlm.inference.workload import summarize
@@ -56,6 +57,24 @@ def benchmark(run):
     return timing, stages, quality
 
 
+def resnet_timing(runs):
+    run = runs['resnet18_benchmark']
+    saved = read(run / 'summary.json')
+    training = read(runs['resnet18'] / 'run.json')
+    assert_matches(saved['config'], RESNET_CONFIG, 'ResNet protocol')
+    assert_matches(saved['weights_sha256'], training['weights_sha256'], 'ResNet weights')
+    assert_matches(saved['selected_epoch'], training['selected_epoch'], 'ResNet epoch')
+    assert_matches(saved['image_size'], training['config']['image_size'], 'ResNet image size')
+    env = read(run / 'environment.json')
+    assert_matches(saved['gpu'], env['gpu']['name'], 'ResNet GPU')
+    assert_matches(env['slurm_job_id'], run.name, 'ResNet job')
+    assert_matches(saved['validation_manifest_sha256'], training['manifests']['validation'], 'ResNet split')
+    assert_matches(saved['test_set_inference'], False, 'ResNet scope')
+    timing = check_timings(records(run / 'timings.jsonl'))
+    assert_matches(timing, saved['timing'], 'ResNet timing')
+    return timing, training['metrics']['macro_f1']
+
+
 def seed_means(row, seed_of, seed_order):
     """Per-trial means keyed by seed, so each column compares the same seeded workload."""
     means = {seed_of[trial['trial']]: trial['mean_batch_ms'] for trial in row['trials']}
@@ -80,6 +99,17 @@ def benchmark_tables(out, runs):
             profile = stages[variant]
             means = [profile['stages'][stage]['mean_ms'] for stage in PRIMARY + ['other']]
             profiles.append([*key, *means, profile['mean_batch_ms']])
+
+    # This separate GPU allocation has no same-job SmolVLM control.
+    row, macro_f1 = resnet_timing(runs)
+    key = [runs['resnet18_benchmark'].name, 'resnet18']
+    peak = row['peak_allocated_bytes'] / 2**30
+    times.append([*key, row['mean_batch_ms'], row['p50_batch_ms'], row['p95_batch_ms'],
+                  row['throughput_images_s'], peak, None, macro_f1])
+    seed_of = {r['trial']: r['seed'] for r in records(runs['resnet18_benchmark'] / 'timings.jsonl')}
+    seeds.append([*key, *seed_means(row, seed_of, seed_order)])
+    print(f"ResNet-18: {row['mean_batch_ms']:.2f} ms/batch, {row['throughput_images_s']:.2f} images/s, "
+          f"{peak:.3f} GiB peak allocated")
 
     header = ['job', 'variant']
     table(out / 'timing.csv', [*header, 'mean_ms', 'p50_ms', 'p95_ms', 'images_s',
